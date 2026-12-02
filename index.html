@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>令希图书馆 · 三维实测模型</title>
+<style>
+:root{--blue:#0b3d91;--ink:#0f172a;--sub:#475569;--mute:#94a3b8;--line:#e2e8f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#e8eef8;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.hud{position:fixed;z-index:5}
+.card{background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:10px 12px}
+#title{left:12px;top:12px;max-width:min(340px,60vw)}
+#title h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.5px}
+#title p{margin:4px 0 0;font-size:11px;color:#9fb3cd;line-height:1.5}
+#panel{right:12px;top:12px;width:210px;font-size:12px}
+#panel h2{margin:0 0 8px;font-size:12px;color:#9fb3cd;font-weight:600;letter-spacing:.5px}
+#panel .row{display:flex;align-items:center;gap:6px;padding:3px 0}
+#panel .row span{flex:1}
+#panel input[type=range]{width:100%;accent-color:#60a5fa}
+.chk{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;
+  border:1px solid rgba(148,163,184,.4);font-size:11px;cursor:pointer;user-select:none}
+.chk.on{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+.btn{padding:6px 10px;border-radius:8px;background:rgba(59,130,246,.2);color:#dbeafe;border:1px solid rgba(59,130,246,.4);font-size:12px;cursor:pointer}
+.btn:active{background:rgba(59,130,246,.4)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#bottom{left:12px;bottom:12px;right:12px;max-width:min(720px,calc(100% - 24px));display:flex;gap:8px;flex-wrap:wrap}
+#bottom .card{padding:8px 12px;font-size:12px;color:#9fb3cd}
+#bottom b{color:#e8eef8}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(2,6,23,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet .box{background:#0f172a;border:1px solid rgba(148,163,184,.3);border-radius:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:16px;font-size:13px;line-height:1.65}
+.sheet h3{margin:0 0 8px;font-size:15px}
+.sheet h4{margin:14px 0 4px;font-size:13px;color:#93c5fd}
+.sheet p{margin:4px 0;color:#c7d5ea}
+.sheet code{background:rgba(148,163,184,.18);padding:1px 5px;border-radius:4px;font-size:12px}
+.sheet input{background:#1e293b;border:1px solid rgba(148,163,184,.35);color:#e8eef8;border-radius:8px;padding:6px 8px;width:78px;font-size:13px}
+.sheet .out{color:#7dd3fc;font-weight:700}
+.hide{display:none!important}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;background:#0b1220;color:#9fb3cd;font-size:14px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;font-size:11px;color:#64748b;z-index:4;pointer-events:none}
+@media (max-width:520px){#panel{width:170px;top:auto;bottom:70px;right:8px}#title{max-width:52vw}#bottom{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">加载楼层图…</div>
+
+<div id="title" class="hud card">
+  <h1>令希图书馆 · 三维模型</h1>
+  <p>由官方 6 张楼层图自动描边生成。拖拽旋转 / 双指缩放 / 右键平移。</p>
+  <p style="margin-top:6px"><a id="lnkCollector" href="https://sestinaowo.github.io/fieldstrength-lab4/" target="_blank" rel="noopener"
+     style="color:#7dd3fc;text-decoration:none;font-size:11px">去采集工具 →</a></p>
+</div>
+
+<div id="panel" class="hud card">
+  <h2>楼层</h2>
+  <div id="floors"></div>
+  <h2 style="margin-top:10px">爆炸视图 <span id="exV" style="color:#e8eef8">0 m</span></h2>
+  <input type="range" id="explode" min="0" max="12" step="0.5" value="0">
+  <h2 style="margin-top:8px">平面图透明度 <span id="opV" style="color:#e8eef8">0.95</span></h2>
+  <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.95">
+  <div class="btns">
+    <button class="btn" id="bTop">俯视</button>
+    <button class="btn" id="bSide">立面</button>
+    <button class="btn" id="bReset">复位</button>
+  </div>
+  <div class="btns">
+    <button class="btn" id="bRoof">屋顶</button>
+    <button class="btn" id="bSec">剖面图</button>
+    <button class="btn" id="bCal">尺寸标定</button>
+    <button class="btn" id="bPts">导入测点</button>
+  </div>
+  <input type="file" id="filePts" accept=".csv,text/csv" class="hide">
+  <div class="btns"><button class="btn" id="bSave" style="width:100%">保存为图片</button></div>
+</div>
+
+<div id="bottom" class="hud">
+  <div class="card" id="info">—</div>
+</div>
+<div id="hint">楼层图 © 大连理工大学图书馆</div>
+
+<script src="lib/three.min.js"></script>
+<script>
+'use strict';
+var OUTLINE = {"1":{"bbox":[0.14836,0.24002,0.83471,0.44498],"aspect":2.6528,"poly":[[0.0,0.0397],[0.0002,0.9193],[0.128,0.9193],[0.1285,0.7438],[0.4113,0.7438],[0.4117,0.9994],[0.4327,0.9987],[0.4327,0.8949],[0.4422,0.8937],[0.4422,0.8283],[0.5576,0.8283],[0.5578,0.8937],[0.5673,0.8949],[0.5673,0.9987],[0.5883,0.9994],[0.5887,0.7438],[0.8715,0.7438],[0.872,0.9193],[0.9998,0.9193],[0.9998,0.0391],[0.9321,0.0391],[0.9341,0.0218],[0.9174,0.0218],[0.9193,0.0391],[0.872,0.0391],[0.8715,0.1134],[0.8652,0.1127],[0.8674,0.098],[0.8512,0.098],[0.8527,0.1134],[0.7677,0.1134],[0.7674,0.0],[0.6259,0.0058],[0.625,0.0314],[0.6305,0.0346],[0.6255,0.0461],[0.6255,0.0685],[0.6305,0.0692],[0.63,0.1172],[0.6245,0.116],[0.6245,0.0717],[0.6192,0.0801],[0.6187,0.0679],[0.3813,0.0679],[0.3811,0.0801],[0.3726,0.0775],[0.3724,0.1172],[0.361,0.1172],[0.3605,0.0685],[0.369,0.0737],[0.3748,0.0602],[0.369,0.0346],[0.375,0.0314],[0.3651,0.0314],[0.3644,0.009],[0.375,0.009],[0.3634,0.0058],[0.3608,0.0288],[0.3605,0.0],[0.2326,0.0],[0.2323,0.1134],[0.1473,0.1134],[0.1488,0.098],[0.1321,0.0987],[0.1345,0.1127],[0.1285,0.1134],[0.128,0.0391],[0.0807,0.0391],[0.0828,0.0218],[0.0659,0.0218],[0.0676,0.0391]],"px":[4141,1561],"img":[4961,3508]},"2":{"bbox":[0.14844,0.18232,0.83516,0.6663],"aspect":1.7728,"poly":[[0.0,0.1095],[0.0,0.6982],[0.0608,0.6982],[0.0617,0.743],[0.0702,0.7446],[0.0702,0.7695],[0.0627,0.7711],[0.0589,0.791],[0.0954,0.7927],[0.0973,0.7728],[0.0861,0.7695],[0.0861,0.7446],[0.0964,0.743],[0.0964,0.6998],[0.1282,0.6965],[0.1282,0.5837],[0.2311,0.5837],[0.232,0.9983],[0.3601,0.9983],[0.3611,0.8889],[0.3807,0.8905],[0.3807,0.9652],[0.4135,0.9652],[0.4144,0.8839],[0.5847,0.8839],[0.5856,0.9652],[0.6183,0.9652],[0.6183,0.8905],[0.638,0.8889],[0.6389,0.9983],[0.7671,0.9983],[0.768,0.5837],[0.8709,0.5837],[0.8718,0.6982],[0.9036,0.6998],[0.9027,0.743],[0.913,0.7446],[0.913,0.7645],[0.9018,0.7761],[0.9074,0.7877],[0.9411,0.7877],[0.9411,0.7678],[0.9289,0.7645],[0.9289,0.7446],[0.9373,0.743],[0.9383,0.6982],[0.9991,0.6982],[0.9991,0.1095],[0.8718,0.1095],[0.8709,0.1559],[0.768,0.1559],[0.7661,0.0829],[0.6399,0.0829],[0.6389,0.1609],[0.6193,0.1625],[0.6183,0.1294],[0.609,0.1277],[0.609,0.0978],[0.6183,0.0962],[0.6183,0.0],[0.3807,0.0],[0.3807,0.0962],[0.3901,0.0978],[0.3901,0.1277],[0.3807,0.1294],[0.3789,0.1625],[0.3601,0.1609],[0.3601,0.0829],[0.2329,0.0829],[0.2311,0.1559],[0.1282,0.1559],[0.1272,0.1095]],"px":[1069,603],"img":[1280,905]},"3":{"bbox":[0.17266,0.20331,0.8125,0.59337],"aspect":1.9367,"poly":[[0.0,0.0279],[0.0,0.6685],[0.0692,0.6685],[0.0702,0.6611],[0.1279,0.6685],[0.1288,0.5438],[0.2308,0.5438],[0.2327,0.9981],[0.3596,0.9981],[0.3606,0.879],[0.3808,0.8808],[0.3808,0.9609],[0.4135,0.9609],[0.4144,0.73],[0.5846,0.73],[0.5856,0.9628],[0.6183,0.9609],[0.6183,0.8808],[0.6385,0.879],[0.6394,0.9981],[0.7663,0.9981],[0.7683,0.5438],[0.8702,0.5438],[0.8712,0.6685],[0.9106,0.6685],[0.9115,0.6611],[0.999,0.6685],[0.999,0.0279],[0.8721,0.0279],[0.8702,0.0782],[0.7663,0.0764],[0.7663,0.0],[0.6385,0.0],[0.6385,0.0838],[0.6192,0.0838],[0.6173,0.0484],[0.5856,0.0484],[0.5846,0.162],[0.4144,0.162],[0.4135,0.0484],[0.3817,0.0484],[0.3798,0.0857],[0.3615,0.0857],[0.3596,0.0],[0.2327,0.0],[0.2317,0.0782],[0.1288,0.0782],[0.1279,0.0279]],"px":[1040,537],"img":[1280,905]},"4":{"bbox":[0.17188,0.20221,0.81406,0.59558],"aspect":1.9332,"poly":[[0.0,0.0297],[0.0,0.6698],[0.0691,0.6698],[0.0701,0.6605],[0.0873,0.6605],[0.0883,0.6698],[0.1276,0.6698],[0.1286,0.5455],[0.2313,0.5455],[0.2322,0.9981],[0.3599,0.9981],[0.3608,0.8794],[0.381,0.8813],[0.381,0.961],[0.4136,0.961],[0.4146,0.731],[0.5845,0.731],[0.5854,0.961],[0.6171,0.961],[0.618,0.8813],[0.6372,0.8794],[0.6392,0.9981],[0.7658,0.9981],[0.7678,0.5455],[0.8695,0.5455],[0.8714,0.6698],[0.9098,0.6698],[0.9107,0.6605],[0.928,0.6605],[0.929,0.6698],[0.9981,0.6698],[0.999,0.0297],[0.8714,0.0297],[0.8695,0.0798],[0.7678,0.0798],[0.7658,0.0],[0.6392,0.0],[0.6372,0.0853],[0.619,0.0853],[0.6171,0.0501],[0.5854,0.0501],[0.5845,0.1633],[0.4146,0.1633],[0.4136,0.0501],[0.381,0.0501],[0.38,0.0853],[0.3608,0.0853],[0.3589,0.0],[0.2332,0.0],[0.2313,0.0798],[0.1286,0.0798],[0.1276,0.0297]],"px":[1042,539],"img":[1280,905]},"5":{"bbox":[0.17188,0.20331,0.81328,0.59448],"aspect":1.9349,"poly":[[0.0,0.0279],[0.0,0.6691],[0.0692,0.6691],[0.0701,0.6599],[0.0874,0.6599],[0.0884,0.6691],[0.1278,0.6691],[0.1287,0.5446],[0.2315,0.5446],[0.2325,0.9981],[0.3602,0.9981],[0.3612,0.8792],[0.3814,0.881],[0.3814,0.961],[0.4131,0.961],[0.415,0.7305],[0.585,0.7305],[0.586,0.961],[0.6177,0.961],[0.6177,0.881],[0.6378,0.8792],[0.6398,0.9981],[0.7666,0.9981],[0.7675,0.5446],[0.8703,0.5446],[0.8722,0.6691],[0.9107,0.6691],[0.9116,0.6599],[0.9289,0.6599],[0.9299,0.6691],[0.999,0.6691],[0.999,0.0279],[0.8722,0.0279],[0.8703,0.0799],[0.7666,0.0762],[0.7666,0.0],[0.6388,0.0],[0.6378,0.0855],[0.6196,0.0855],[0.6177,0.0483],[0.586,0.0483],[0.585,0.1636],[0.415,0.1636],[0.414,0.0502],[0.3814,0.0483],[0.3804,0.0855],[0.3612,0.0855],[0.3602,0.0],[0.2325,0.0],[0.2325,0.0762],[0.1287,0.0799],[0.1278,0.0279]],"px":[1041,538],"img":[1280,905]},"6":{"bbox":[0.39911,0.14168,0.54626,0.74601],"aspect":1.0355,"poly":[[0.0,0.0],[0.0,0.9992],[0.241,0.9996],[0.2421,0.8812],[0.2771,0.8815],[0.2775,0.9637],[0.341,0.9637],[0.3417,0.7333],[0.6583,0.7333],[0.6587,0.9637],[0.7221,0.9637],[0.7225,0.8815],[0.7579,0.8812],[0.7587,0.9996],[0.9996,0.9996],[0.9996,0.0],[0.7583,0.0],[0.7579,0.0852],[0.7229,0.0852],[0.7225,0.0493],[0.6587,0.0493],[0.6583,0.1628],[0.3417,0.1628],[0.3413,0.0497],[0.2775,0.0493],[0.2768,0.0852],[0.2421,0.0852],[0.2417,0.0]],"px":[2710,2617],"img":[4961,3508]}};
+
+var CFG = {
+  floors: 6,
+  areaPerFloor: 4989,     // 建筑面积 29933 / 6
+  floorH: 4.2,            // 层高（可标定）
+  firstFloorDepth: 3.5,   // 一层在室外地坪以下多少
+  plazaY: 0.7,            // 前广场标高（一层地面记 0）
+  wallOpacity: 0.22,
+  planOpacity: 0.95,
+  brick: 0x8a4b3c, glass: 0x6fa8dc
+};
+var S = { data: null, floorOn: [1,1,1,1,1,1], explode: 0, opacity: 0.95, groups: [], pts: [] };
+
+/* ---------- 场景 ---------- */
+var canvas = document.getElementById('c');
+var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1220);
+scene.fog = new THREE.Fog(0x0b1220, 260, 520);
+
+var camera = new THREE.PerspectiveCamera(42, 1, 0.5, 2000);
+camera.position.set(110, 78, 120);
+
+scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 1.15));
+var sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(60, 130, 90); scene.add(sun);
+var sun2 = new THREE.DirectionalLight(0x9ec2ff, 0.5); sun2.position.set(-90, 60, -70); scene.add(sun2);
+
+/* ---------- 简易轨道控制 ---------- */
+var cam = { target: new THREE.Vector3(0, 11, 0), dist: 205, theta: -0.85, phi: 1.22 };
+function applyCam(){
+  var sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+  camera.position.set(
+    cam.target.x + cam.dist * sp * Math.sin(cam.theta),
+    cam.target.y + cam.dist * cp,
+    cam.target.z + cam.dist * sp * Math.cos(cam.theta));
+  camera.lookAt(cam.target);
+}
+(function bindControls(){
+  var dragging = 0, lx = 0, ly = 0, pinch = 0;
+  function pos(e){ return e.touches ? e.touches[0] : e; }
+  canvas.addEventListener('pointerdown', function(e){ dragging = e.button === 2 ? 2 : 1; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerup', function(e){ dragging = 0; });
+  canvas.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (dragging === 1) { cam.theta -= dx * 0.006; cam.phi = Math.max(0.08, Math.min(1.55, cam.phi - dy * 0.005)); }
+    else {
+      var right = new THREE.Vector3().subVectors(camera.position, cam.target).cross(new THREE.Vector3(0,1,0)).normalize();
+      var up = new THREE.Vector3(0,1,0);
+      cam.target.addScaledVector(right, -dx * cam.dist * 0.0012).addScaledVector(up, dy * cam.dist * 0.0012);
+    }
+    applyCam();
+  });
+  canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  canvas.addEventListener('wheel', function(e){ e.preventDefault(); cam.dist = Math.max(35, Math.min(600, cam.dist * (1 + Math.sign(e.deltaY) * 0.09))); applyCam(); }, { passive: false });
+  canvas.addEventListener('touchstart', function(e){ if (e.touches.length === 2) { pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); } });
+  canvas.addEventListener('touchmove', function(e){
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      cam.dist = Math.max(35, Math.min(600, cam.dist * (pinch / d))); pinch = d; applyCam();
+    }
+  }, { passive: false });
+})();
+
+/* ---------- 楼层图转蓝图 ---------- */
+var texCache = {};
+function blueprint(i, cb){
+  if (texCache[i]) return cb(texCache[i]);
+  var img = new Image();
+  img.onload = function(){
+    var cv = document.createElement('canvas');
+    var s = Math.min(1, 2600 / Math.max(img.width, img.height));
+    cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+    var g = cv.getContext('2d');
+    g.drawImage(img, 0, 0, cv.width, cv.height);
+    var d = g.getImageData(0, 0, cv.width, cv.height), a = d.data;
+    for (var k = 0; k < a.length; k += 4) {
+      var v = (a[k] * 0.299 + a[k + 1] * 0.587 + a[k + 2] * 0.114);
+      var ink = 255 - v;
+      a[k] = 190; a[k + 1] = 225; a[k + 2] = 255;
+      a[k + 3] = Math.min(255, Math.pow(ink / 255, 0.55) * 255);
+    }
+    g.putImageData(d, 0, 0);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    texCache[i] = tex; cb(tex);
+  };
+  img.onerror = function(){ console.warn('楼层图加载失败 f' + i); };
+  img.src = 'plans/f' + i + '.jpg';
+}
+
+/* ---------- 尺寸 ---------- */
+function footDims(aspect){
+  // 每层平面面积 = areaPerFloor，长宽比取图纸比例
+  var W = Math.sqrt(CFG.areaPerFloor / aspect), L = W * aspect;
+  return { L: L, W: W };
+}
+
+/* ---------- 建模 ---------- */
+function makeFloorPlane(i, outline, dims, levelY){
+  var sh = new THREE.Shape();
+  outline.poly.forEach(function(p, k){
+    var x = (p[0] - 0.5) * dims.L, z = (p[1] - 0.5) * dims.W;
+    k ? sh.lineTo(x, -z) : sh.moveTo(x, -z);
+  });
+  var g = new THREE.ShapeGeometry(sh);
+  // ShapeGeometry 的 UV 是按世界坐标生成的，这里改成 0..1，贴图才能对上
+  g.computeBoundingBox();
+  var bb = g.boundingBox, pos = g.attributes.position, uv = g.attributes.uv;
+  var dx = (bb.max.x - bb.min.x) || 1, dz = (bb.max.y - bb.min.y) || 1;
+  for (var k = 0; k < pos.count; k++) {
+    uv.setXY(k, (pos.getX(k) - bb.min.x) / dx, (pos.getY(k) - bb.min.y) / dz);
+  }
+  uv.needsUpdate = true;
+  var group = new THREE.Group();
+  // 平面图贴图（把白底黑线转成暗底发光蓝图，这样叠在深色楼板上才看得清）
+  var mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: CFG.planOpacity, side: THREE.DoubleSide, depthWrite: false });
+  blueprint(i, function(tex){
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.repeat.set(outline.bbox[2], outline.bbox[3]);
+    tex.offset.set(outline.bbox[0], 1 - outline.bbox[1] - outline.bbox[3]);
+    mat.map = tex; mat.needsUpdate = true;
+  });
+  var plane = new THREE.Mesh(g, mat);
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.y = levelY + 0.06;
+  plane.renderOrder = 3;
+  // 楼板（向下挤出，楼板顶面正好在 levelY）
+  var slabGeo = new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: false });
+  var slab = new THREE.Mesh(slabGeo, new THREE.MeshStandardMaterial({ color: 0x1b2534, roughness: .92, metalness: .05 }));
+  slab.rotation.x = -Math.PI / 2;
+  slab.position.y = levelY - 0.35;
+  // 墙
+  var wallGeo = new THREE.ExtrudeGeometry(sh, { depth: CFG.floorH - 0.35, bevelEnabled: false });
+  var wall = new THREE.Mesh(wallGeo, new THREE.MeshStandardMaterial({
+    color: CFG.brick, roughness: .8, metalness: .05, transparent: true, opacity: CFG.wallOpacity, side: THREE.DoubleSide, depthWrite: false }));
+  wall.rotation.x = -Math.PI / 2;
+  wall.position.y = levelY;
+  wall.renderOrder = 1;
+  // 轮廓线
+  var edge = new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo, 30), new THREE.LineBasicMaterial({ color: 0xff9c7a, transparent: true, opacity: .55 }));
+  edge.rotation.copy(wall.rotation); edge.position.copy(wall.position);
+  group.add(slab, plane, wall, edge);
+  group.userData = { level: i, y: levelY };
+  return group;
+}
+
+function build(done){
+  var d = S.data;
+  (function(){
+    var total = 0;
+    for (var i = 1; i <= CFG.floors; i++) {
+      var o = d[String(i)];
+      var dims = footDims(o.aspect);
+      total += dims.L * dims.W;
+      var y = (i - 1) * CFG.floorH;
+      var g = makeFloorPlane(i, o, dims, y);
+      scene.add(g); S.groups.push(g);
+    }
+    addRoof(d[String(CFG.floors)]);
+    addGround(); addSteps();
+    applyCam();
+    document.getElementById('loading').classList.add('hide');
+    updateInfo();
+    done && done();
+  })();
+}
+
+var GEO = { depth: 44, halfL: 60 };
+
+function addRoof(o){
+  var dims = footDims(o.aspect);
+  var sh = new THREE.Shape();
+  o.poly.forEach(function(p, k){
+    var x = (p[0] - 0.5) * dims.L, z = (p[1] - 0.5) * dims.W;
+    k ? sh.lineTo(x, -z) : sh.moveTo(x, -z);
+  });
+  var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false });
+  var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: 0x8b95a5, roughness: .95, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = (CFG.floors - 1) * CFG.floorH + CFG.floorH;
+  var e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: .5 }));
+  e.rotation.copy(m.rotation); e.position.copy(m.position);
+  m.renderOrder = 1; m.name = 'roof'; m.visible = false;
+  scene.add(m); scene.add(e);
+}
+
+function addGround(){
+  var plazaY = CFG.plazaY;
+  // 背面台地（与二层楼面齐平）
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(300, 200),
+    new THREE.MeshStandardMaterial({ color: 0x20301f, roughness: 1 }));
+  back.rotation.x = -Math.PI / 2; back.position.set(0, CFG.floorH, -GEO.depth - 100); scene.add(back);
+  // 前广场（低处）
+  var front = new THREE.Mesh(new THREE.PlaneGeometry(300, 220),
+    new THREE.MeshStandardMaterial({ color: 0x30363f, roughness: .95 }));
+  front.rotation.x = -Math.PI / 2; front.position.set(0, plazaY, GEO.depth + 110); scene.add(front);
+  // 前侧挡土墙（把高差补上）
+  var wallG = new THREE.Mesh(new THREE.BoxGeometry(300, CFG.floorH - plazaY, 1.2),
+    new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: .9 }));
+  wallG.position.set(0, plazaY + (CFG.floorH - plazaY) / 2, GEO.depth + 2); scene.add(wallG);
+  var grid = new THREE.GridHelper(600, 60, 0x334155, 0x1b2534);
+  grid.position.y = plazaY + 0.02; scene.add(grid);
+}
+
+function addSteps(){
+  // 前门台阶：从广场升到二层楼面
+  var n = 23, y0 = CFG.plazaY, rise = (CFG.floorH - y0) / n, run = 0.34;
+  var g = new THREE.Group();
+  var mat = new THREE.MeshStandardMaterial({ color: 0xa8b0bc, roughness: .95 });
+  for (var i = 0; i < n; i++) {
+    var s = new THREE.Mesh(new THREE.BoxGeometry(52, rise, run), mat);
+    s.position.set(0, y0 + rise * (i + 0.5), GEO.depth - 0.6 - run * (n - i - 1));
+    g.add(s);
+  }
+  // 两侧栏杆
+  [-27, 27].forEach(function(x){
+    var r = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.0, run * n),
+      new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    r.position.set(x, y0 + (CFG.floorH - y0) / 2 + 0.6, GEO.depth - 0.6 - run * n / 2);
+    g.add(r);
+  });
+  scene.add(g);
+}
+
+function updateInfo(){
+  var o = S.data, d2 = footDims(o['2'].aspect);
+  document.getElementById('info').innerHTML =
+    '层高 <b>' + CFG.floorH.toFixed(2) + ' m</b> · 总高 <b>' + (CFG.floorH * 6).toFixed(1) + ' m</b> · ' +
+    '每层约 <b>' + Math.round(CFG.areaPerFloor) + ' m²</b>（建筑面积 29933/6）· 二层平面约 <b>' +
+    d2.L.toFixed(0) + ' × ' + d2.W.toFixed(0) + ' m</b> · 比例由建筑面积反推';
+}
+
+/* ---------- 楼层开关 ---------- */
+var floorsEl = document.getElementById('floors');
+for (var i = 1; i <= 6; i++) {
+  (function(i){
+    var el = document.createElement('span');
+    el.className = 'chk on'; el.textContent = i + 'F';
+    el.onclick = function(){ S.floorOn[i - 1] = 1 - S.floorOn[i - 1]; el.classList.toggle('on'); refreshVisibility(); };
+    floorsEl.appendChild(el);
+    if (i < 6) floorsEl.appendChild(document.createTextNode(' '));
+  })(i);
+}
+function refreshVisibility(){
+  S.groups.forEach(function(g, k){
+    g.visible = !!S.floorOn[g.userData.level - 1];
+    g.position.y = S.explode * (g.userData.level - 1);
+  });
+}
+document.getElementById('explode').oninput = function(e){
+  S.explode = +e.target.value; document.getElementById('exV').textContent = S.explode.toFixed(1) + ' m'; refreshVisibility();
+};
+document.getElementById('opacity').oninput = function(e){
+  S.opacity = +e.target.value; document.getElementById('opV').textContent = S.opacity.toFixed(2);
+  S.groups.forEach(function(g){
+    var plane = g.children[1]; if (plane) plane.material.opacity = S.opacity;
+  });
+};
+document.getElementById('bRoof').onclick = function(){
+  var r = scene.getObjectByName('roof');
+  if (r) { r.visible = !r.visible; this.style.background = r.visible ? 'rgba(59,130,246,.45)' : ''; }
+};
+document.getElementById('bTop').onclick = function(){ cam.phi = 0.06; cam.theta = 0; cam.dist = 120; cam.target.set(0, 21, 0); applyCam(); };
+document.getElementById('bSide').onclick = function(){ cam.phi = 1.45; cam.theta = Math.PI / 2; applyCam(); };
+document.getElementById('bReset').onclick = function(){ cam.target.set(0, 11, 0); cam.dist = 205; cam.theta = -0.85; cam.phi = 1.22; applyCam(); };
+document.getElementById('bSave').onclick = function(){
+  renderer.render(scene, camera);
+  var a = document.createElement('a');
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.download = '令希图书馆_三维模型.png'; a.click();
+};
+
+/* ---------- 尺寸标定 ---------- */
+document.getElementById('bCal').onclick = openCal;
+document.getElementById('bSec').onclick = openSection;
+function sheet(html){
+  var m = document.createElement('div'); m.className = 'sheet';
+  m.innerHTML = '<div class="box">' + html + '</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', function(e){ if (e.target === m) m.remove(); });
+  return m;
+}
+function openCal(){
+  var el = sheet(
+    '<h3>尺寸标定：没有仪器也能测层高</h3>' +
+    '<p>模型只需要 3 个数字：<b>层高</b>、<b>一层在室外地坪以下的深度</b>、<b>前门台阶高度</b>。下面三种办法任选，都不需要任何仪器，误差都在 5% 以内。</p>' +
+    '<h4>① 台阶计数法（最省事，推荐）</h4>' +
+    '<p>数一段楼梯的<b>踏步数</b>（不是台阶面数，数竖着的立面）。室内楼梯踏步高按国标取 0.165 m，室外台阶取 0.15 m。层高 = 踏步数 × 踏步高。</p>' +
+    '<p>室内楼梯 <input id="n1" type="number" placeholder="18"> 级 × 0.165 m ＋ 平台厚 ≈ <span class="out" id="o1">—</span> m</p>' +
+    '<p>前门台阶 <input id="n2" type="number" placeholder="23"> 级 × 0.15 m ＝ <span class="out" id="o2">—</span> m</p>' +
+    '<h4>② 影子法（校核总高）</h4>' +
+    '<p>晴天中午前后，量楼影在地上从墙根到顶端的长度 L（米），再查当时的太阳高度角 α：总高 = L × tanα。大连 12 月正午 α≈27°，春秋≈52°，6 月≈75°。α 可以从 <code>suncalc.org</code> 按日期时间查。</p>' +
+    '<p>影长 <input id="n3" type="number" placeholder="40"> m × tan <input id="n4" type="number" placeholder="27"> ° ＝ <span class="out" id="o3">—</span> m</p>' +
+    '<h4>③ 一支笔法（不用登高）</h4>' +
+    '<p>退到离楼 D 米（D 用手机地图量），伸直手臂举一支笔，让笔尖对齐楼顶、拇指对齐墙根，记下笔上高度 h（毫米）。楼高 = h/臂长 × D，臂长一般 0.6 m。</p>' +
+    '<p>笔上读数 <input id="n5" type="number" placeholder="42"> mm ÷ 臂长 <input id="n6" type="number" value="600"> mm × D <input id="n7" type="number" placeholder="120"> m ＝ <span class="out" id="o4">—</span> m</p>' +
+    '<h4>应用</h4>' +
+    '<p>把确定的层高填进去：<input id="hh" type="number" step="0.1" value="' + CFG.floorH + '"> m ' +
+    '<button class="btn" id="applyH" style="margin-left:6px">更新模型</button></p>' +
+    '<p style="color:#7d8ea8;font-size:12px">注：模型的路面、台阶只是示意，用于说明"一层在地下、门厅在二层"这个关系；报告里请写明尺寸来源与假设。</p>' +
+    '<div class="btns"><button class="btn" id="calClose">关闭</button></div>');
+  function num(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+  function upd(){
+    var n1 = num('n1'), n2 = num('n2'), L = num('n3'), a = num('n4'), h = num('n5'), arm = num('n6'), D = num('n7');
+    document.getElementById('o1').textContent = n1 ? (n1 * 0.165 + 0.12).toFixed(2) : '—';
+    document.getElementById('o2').textContent = n2 ? (n2 * 0.15).toFixed(2) : '—';
+    document.getElementById('o3').textContent = (L && a) ? (L * Math.tan(a * Math.PI / 180)).toFixed(1) : '—';
+    document.getElementById('o4').textContent = (h && arm && D) ? (h / arm * D).toFixed(1) : '—';
+  }
+  ['n1','n2','n3','n4','n5','n6','n7'].forEach(function(id){ var e = document.getElementById(id); if (e) e.oninput = upd; });
+  document.getElementById('calClose').onclick = function(){ el.remove(); };
+  document.getElementById('applyH').onclick = function(){
+    var v = parseFloat(document.getElementById('hh').value);
+    if (v > 1 && v < 12) { CFG.floorH = v; rebuild(); el.remove(); }
+  };
+}
+function rebuild(){
+  while (S.groups.length) { var g = S.groups.pop(); scene.remove(g); }
+  // 简单起见：重载页面上的模型
+  location.reload();
+}
+
+
+/* ---------- 剖面图 ---------- */
+function openSection(){
+  var d2 = footDims(S.data['2'].aspect);
+  var W = d2.W, H = CFG.floorH, N = CFG.floors;
+  var m = sheet(
+    '<h3>剖面示意图</h3>' +
+    '<p style="font-size:12px;color:#94a3b8;margin-bottom:8px">左边前广场（低）、右边背台地（高），一层夹在中间，两层门厅都在 2F 标高。这张图可直接放进报告。</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#c7d5ea;margin-bottom:8px">' +
+    '<span><b style="color:#f59e0b">━</b> 室外参考</span><span><b style="color:#22d3ee">━</b> 窗边</span>' +
+    '<span><b style="color:#a78bfa">━</b> 中部</span><span><b style="color:#4ade80">━</b> 深处</span></div>' +
+    '<canvas id="secCv" style="width:100%;border-radius:10px;background:#0b1220"></canvas>' +
+    '<div class="btns"><button class="btn" id="secSave">保存图片</button><button class="btn" id="secClose">关闭</button></div>');
+
+  var cv = document.getElementById('secCv');
+  var CW = 640, padL = 46, padR = 104, padT = 64, padB = 46;
+  var dpr = 2;
+  cv.width = CW * dpr; cv.height = 340 * dpr;
+  cv.style.height = '340px';
+  var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var CH = 340;
+
+  var span = W + 40;                        // 视野宽度（米）
+  var scale = (CW - padL - padR) / span;
+  var yTop = N * H + 3.5, yBot = -2;
+  var Y = function(y){ return padT + (yTop - y) / (yTop - yBot) * (CH - padT - padB); };
+  var X = function(x){ return padL + (x + 18) * scale; };   // 前墙在 x = 0
+
+  g.font = '11px -apple-system,"PingFang SC",sans-serif';
+
+  // 竖向标尺（标高）
+  g.strokeStyle = 'rgba(148,163,184,.25)'; g.lineWidth = 1;
+  for (var yy = 0; yy <= N * H; yy += H) {
+    g.beginPath(); g.moveTo(padL, Y(yy)); g.lineTo(CW - padR, Y(yy)); g.stroke();
+  }
+
+  // 地面
+  g.fillStyle = 'rgba(51,65,85,.9)';
+  g.beginPath();
+  g.moveTo(X(-18), Y(CFG.plazaY)); g.lineTo(X(0) - 26, Y(CFG.plazaY));
+  g.lineTo(X(0), Y(H)); g.lineTo(X(W + 18), Y(H));
+  g.lineTo(X(W + 18), Y(yBot)); g.lineTo(X(-18), Y(yBot));
+  g.closePath(); g.fill();
+
+  // 台阶
+  var nStep = 23, rise = (H - CFG.plazaY) / nStep, stepPx = 26 / nStep;
+  g.fillStyle = '#94a3b8';
+  for (var i = 0; i < nStep; i++) {
+    var xa = X(0) - 26 + i * stepPx;
+    var ya = Y(CFG.plazaY + rise * (i + 1));
+    g.fillRect(xa, ya, stepPx + 1, Y(CFG.plazaY) - ya);
+  }
+  g.fillStyle = '#cbd5e1'; g.fillText(nStep + ' 级台阶', X(0) - 26, Y(CFG.plazaY) + 15);
+
+  // 楼板 + 楼层号
+  for (var f = 0; f < N; f++) {
+    var y = f * H;
+    g.strokeStyle = '#f0a483'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(W), Y(y)); g.stroke();
+    g.fillStyle = '#e8eef8'; g.font = 'bold 12px -apple-system,"PingFang SC",sans-serif';
+    g.textAlign = 'right'; g.fillText((f + 1) + 'F', padL - 6, Y(y + H / 2) + 4);
+    g.textAlign = 'left';
+    g.fillStyle = '#7d8ea8'; g.font = '10px sans-serif';
+    g.fillText('+' + (f * H).toFixed(1) + ' m', X(W) + 8, Y(y + H / 2) + 4);
+  }
+  g.fillStyle = '#7d8ea8'; g.font = '10px sans-serif';
+  g.fillText('+' + (N * H).toFixed(1) + ' m', X(W) + 8, Y(N * H) - 6);
+
+  // 四道测量线
+  var lines = [
+    { x: -7, c: '#f59e0b' },
+    { x: 1.2, c: '#22d3ee' },
+    { x: W / 2, c: '#a78bfa' },
+    { x: W - 6, c: '#4ade80' }
+  ];
+  lines.forEach(function(L){
+    g.strokeStyle = L.c; g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(X(L.x), Y(CFG.plazaY)); g.lineTo(X(L.x), Y(N * H)); g.stroke();
+    g.setLineDash([]);
+  });
+
+  // 来波方向（近水平）
+  g.strokeStyle = '#f472b6'; g.lineWidth = 2;
+  var ax = X(-16), ay = padT - 26, bx = X(1), by = Y(N * H) - 4;
+  g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+  var ang = Math.atan2(by - ay, bx - ax);
+  g.beginPath();
+  g.moveTo(bx, by);
+  g.lineTo(bx - 10 * Math.cos(ang - 0.4), by - 10 * Math.sin(ang - 0.4));
+  g.lineTo(bx - 10 * Math.cos(ang + 0.4), by - 10 * Math.sin(ang + 0.4));
+  g.closePath(); g.fillStyle = '#f472b6'; g.fill();
+  g.fillStyle = '#f9a8d4'; g.font = '10px sans-serif';
+  g.fillText('来波方向（观光塔，仰角约 1.2°）', X(-16), padT - 38);
+
+  // 底部说明
+  g.fillStyle = '#7d8ea8'; g.font = '10px sans-serif';
+  g.fillText('前广场 +' + CFG.plazaY.toFixed(1) + ' m', X(-17), CH - padB + 14);
+  g.fillText('背台地 +' + H.toFixed(1) + ' m（与 2F 齐平）', X(W - 14), CH - padB + 14);
+  // 比例尺
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(padL, CH - 14); g.lineTo(padL + 10 * scale, CH - 14); g.stroke();
+  g.fillStyle = '#94a3b8'; g.font = '10px sans-serif';
+  g.fillText('10 m', padL + 10 * scale + 5, CH - 10);
+
+  document.getElementById('secClose').onclick = function(){ m.remove(); };
+  document.getElementById('secSave').onclick = function(){
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = '令希图书馆_剖面.png'; a.click();
+  };
+}
+
+/* ---------- 测点导入 ---------- */
+document.getElementById('bPts').onclick = function(){ document.getElementById('filePts').click(); };
+document.getElementById('filePts').onchange = function(e){
+  var f = e.target.files[0]; if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var rows = parseCSV(fr.result);
+    if (!rows.length) return alert('没读到数据。需要采集工具导出的 CSV（含 楼层 / 平面图x / 平面图y / 电平dBμV 列）');
+    addPoints(rows);
+  };
+  fr.readAsText(f, 'utf-8');
+};
+function parseCSV(txt){
+  var lines = txt.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return [];
+  var head = splitLine(lines[0]).map(function(s){ return s.trim(); });
+  var ix = { f: head.indexOf('楼层'), x: head.indexOf('平面图x'), y: head.indexOf('平面图y'), v: head.indexOf('电平dBμV'), s: head.indexOf('地点'), t: head.indexOf('标签') };
+  return lines.slice(1).map(function(l){
+    var c = splitLine(l);
+    return { floor: String(c[ix.f] || ''), x: parseFloat(c[ix.x]), y: parseFloat(c[ix.y]), v: parseFloat(c[ix.v]), site: c[ix.s], tag: c[ix.t] };
+  }).filter(function(r){ return !isNaN(r.x) && !isNaN(r.y) && !isNaN(r.v) && r.floor; });
+}
+function splitLine(l){
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < l.length; i++) {
+    var ch = l[i];
+    if (q) { if (ch === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur); return out;
+}
+function addPoints(rows){
+  var vals = rows.map(function(r){ return r.v; });
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  if (S.ptGroup) scene.remove(S.ptGroup);
+  var g = new THREE.Group(), n = 0;
+  rows.forEach(function(r){
+    var fi = parseInt(String(r.floor).replace(/[^0-9]/g, ''), 10);
+    if (!fi || fi < 1 || fi > 6) return;
+    var o = S.data[String(fi)], dims = footDims(o.aspect);
+    // 采集工具里点的是整张楼层图（归一化 0..1），模型轮廓是该图里的一个 bbox
+    var lx = (r.x - o.bbox[0]) / o.bbox[2];
+    var ly = (r.y - o.bbox[1]) / o.bbox[3];
+    if (lx < -0.05 || lx > 1.05 || ly < -0.05 || ly > 1.05) return;   // 点在楼外（比如图例区）
+    var geo = new THREE.SphereGeometry(1.1, 12, 10);
+    var t = (r.v - mn) / (mx - mn || 1);
+    var col = new THREE.Color().setHSL(0.62 - 0.62 * t, 0.85, 0.55);
+    var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col }));
+    m.position.set((lx - 0.5) * dims.L, (fi - 1) * CFG.floorH + 0.4, (ly - 0.5) * dims.W);
+    g.add(m); n++;
+  });
+  S.ptGroup = g; scene.add(g);
+  alert('已放置 ' + n + ' 个测点（颜色由低到高：蓝→黄）。楼层取自“楼层”列的阿拉伯数字。');
+}
+
+/* ---------- 渲染循环 ---------- */
+function resize(){
+  var w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+function loop(){ requestAnimationFrame(loop); renderer.render(scene, camera); }
+
+S.data = OUTLINE;
+build(function(){ refreshVisibility(); loop(); });
+</script>
+</body>
+</html>

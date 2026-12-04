@@ -93,6 +93,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#e8eef8;
   </div>
   <input type="file" id="filePts" accept=".csv,text/csv" class="hide">
   <div class="btns"><button class="btn" id="bPlanView">平面图：蓝图</button></div>
+  <div class="btns"><button class="btn on" id="bInterior">内墙：开</button><button class="btn on" id="bStairs">楼梯：开</button></div>
+  <div class="btns"><button class="btn on" id="bStairLabels">楼梯编号：开</button><button class="btn" id="bStructure">结构说明</button></div>
   <div class="btns"><button class="btn" id="bSave">保存图片</button><button class="btn" id="bRoof">屋顶</button></div>
 </div>
 
@@ -110,13 +112,16 @@ window.addEventListener('error', function(e){
 <script src="lib/three.min.js"></script>
 <script src="lib/measurement.js"></script>
 <script>window.OUTLINE = {"1":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[0.97439,34.74,-27.51],"poly":[[220.0,199.2],[219.9,544.1],[292.0,544.1],[293.0,539.1],[311.1,539.1],[312.1,544.1],[353.1,544.1],[354.1,476.9],[461.3,476.9],[462.2,720.5],[594.4,720.5],[596.4,656.4],[616.5,658.4],[617.5,701.5],[650.5,701.5],[651.5,577.2],[828.7,577.2],[829.7,701.5],[862.8,701.5],[863.8,657.4],[885.8,658.4],[885.8,720.6],[1018.0,720.6],[1019.0,476.9],[1126.2,477.0],[1127.2,544.1],[1168.2,544.1],[1169.2,539.1],[1187.2,539.1],[1188.2,544.1],[1260.3,544.2],[1260.4,199.3],[1127.2,199.3],[1126.2,226.4],[1019.0,226.4],[1018.0,184.3],[884.9,184.2],[883.8,229.4],[864.8,229.4],[863.8,210.3],[829.8,210.3],[828.8,271.5],[651.5,271.4],[650.5,210.3],[616.5,210.3],[615.5,229.4],[596.5,229.4],[595.5,184.2],[462.3,184.2],[461.3,226.4],[354.1,226.4],[353.1,199.2]]},"2":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[0.97353,35.25,-26.1],"poly":[[220.0,199.2],[219.9,544.1],[292.0,544.1],[293.0,539.1],[311.1,539.1],[312.1,544.1],[353.1,544.1],[354.1,476.9],[461.3,476.9],[462.2,720.5],[594.4,720.5],[596.4,656.4],[616.5,658.4],[617.5,701.5],[650.5,701.5],[651.5,577.2],[828.7,577.2],[829.7,701.5],[862.8,701.5],[863.8,657.4],[885.8,658.4],[885.8,720.6],[1018.0,720.6],[1019.0,476.9],[1126.2,477.0],[1127.2,544.1],[1168.2,544.1],[1169.2,539.1],[1187.2,539.1],[1188.2,544.1],[1260.3,544.2],[1260.4,199.3],[1127.2,199.3],[1126.2,226.4],[1019.0,226.4],[1018.0,184.3],[884.9,184.2],[883.8,229.4],[864.8,229.4],[863.8,210.3],[829.8,210.3],[828.8,271.5],[651.5,271.4],[650.5,210.3],[616.5,210.3],[615.5,229.4],[596.5,229.4],[595.5,184.2],[462.3,184.2],[461.3,226.4],[354.1,226.4],[353.1,199.2]]},"3":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[1.00134,-1.32,-0.26],"poly":[[220.0,199.2],[219.9,544.1],[292.0,544.1],[293.0,539.1],[311.1,539.1],[312.1,544.1],[353.1,544.1],[354.1,476.9],[461.3,476.9],[462.2,720.5],[594.4,720.5],[596.4,656.4],[616.5,658.4],[617.5,701.5],[650.5,701.5],[651.5,577.2],[828.7,577.2],[829.7,701.5],[862.8,701.5],[863.8,657.4],[885.8,658.4],[885.8,720.6],[1018.0,720.6],[1019.0,476.9],[1126.2,477.0],[1127.2,544.1],[1168.2,544.1],[1169.2,539.1],[1187.2,539.1],[1188.2,544.1],[1260.3,544.2],[1260.4,199.3],[1127.2,199.3],[1126.2,226.4],[1019.0,226.4],[1018.0,184.3],[884.9,184.2],[883.8,229.4],[864.8,229.4],[863.8,210.3],[829.8,210.3],[828.8,271.5],[651.5,271.4],[650.5,210.3],[616.5,210.3],[615.5,229.4],[596.5,229.4],[595.5,184.2],[462.3,184.2],[461.3,226.4],[354.1,226.4],[353.1,199.2]]},"4":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[0.99975,0.07,0.23],"poly":[[220.0,199.2],[219.9,544.1],[292.0,544.1],[293.0,539.1],[311.1,539.1],[312.1,544.1],[353.1,544.1],[354.1,476.9],[461.3,476.9],[462.2,720.5],[594.4,720.5],[596.4,656.4],[616.5,658.4],[617.5,701.5],[650.5,701.5],[651.5,577.2],[828.7,577.2],[829.7,701.5],[862.8,701.5],[863.8,657.4],[885.8,658.4],[885.8,720.6],[1018.0,720.6],[1019.0,476.9],[1126.2,477.0],[1127.2,544.1],[1168.2,544.1],[1169.2,539.1],[1187.2,539.1],[1188.2,544.1],[1260.3,544.2],[1260.4,199.3],[1127.2,199.3],[1126.2,226.4],[1019.0,226.4],[1018.0,184.3],[884.9,184.2],[883.8,229.4],[864.8,229.4],[863.8,210.3],[829.8,210.3],[828.8,271.5],[651.5,271.4],[650.5,210.3],[616.5,210.3],[615.5,229.4],[596.5,229.4],[595.5,184.2],[462.3,184.2],[461.3,226.4],[354.1,226.4],[353.1,199.2]]},"5":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[1.0,0.0,0.0],"poly":[[220.0,199.2],[219.9,544.1],[292.0,544.1],[293.0,539.1],[311.1,539.1],[312.1,544.1],[353.1,544.1],[354.1,476.9],[461.3,476.9],[462.2,720.5],[594.4,720.5],[596.4,656.4],[616.5,658.4],[617.5,701.5],[650.5,701.5],[651.5,577.2],[828.7,577.2],[829.7,701.5],[862.8,701.5],[863.8,657.4],[885.8,658.4],[885.8,720.6],[1018.0,720.6],[1019.0,476.9],[1126.2,477.0],[1127.2,544.1],[1168.2,544.1],[1169.2,539.1],[1187.2,539.1],[1188.2,544.1],[1260.3,544.2],[1260.4,199.3],[1127.2,199.3],[1126.2,226.4],[1019.0,226.4],[1018.0,184.3],[884.9,184.2],[883.8,229.4],[864.8,229.4],[863.8,210.3],[829.8,210.3],[828.8,271.5],[651.5,271.4],[650.5,210.3],[616.5,210.3],[615.5,229.4],[596.5,229.4],[595.5,184.2],[462.3,184.2],[461.3,226.4],[354.1,226.4],[353.1,199.2]],"holes":[[[353,232],[353,304],[462,304],[462,232]],[[353,339],[353,472],[462,472],[462,339]],[[1018,232],[1018,304],[1129,304],[1129,232]],[[1018,339],[1018,472],[1129,472],[1129,339]]]},"6":{"page":[1280,905],"bbox":[221.0,184.0,1040.0,537.0],"fit":[0.79792,53.79,81.22],"poly":[[461.6,183.2],[461.9,721.6],[595.1,721.6],[596.7,657.6],[616.6,658.4],[616.6,701.6],[651.8,701.6],[652.5,577.7],[828.0,577.6],[828.9,701.5],[864.0,701.5],[864.0,658.3],[883.9,657.5],[885.6,721.4],[1018.8,721.4],[1018.5,183.0],[884.5,183.0],[883.7,228.6],[864.5,228.6],[863.7,209.4],[828.6,209.4],[827.9,270.9],[652.3,271.0],[651.5,209.5],[616.4,209.5],[615.6,228.7],[596.4,228.8],[595.6,183.2]]}};</script>
+<script src="plans/interior.js"></script>
+<script src="lib/interior.js"></script>
 <script>
 'use strict';
+LabInterior.attach(OUTLINE);
 
 /* ================= 实测参数（2026-12-03 现场） =================
    外台阶：51 级 × 0.15 m（18/17/16 段），三个平台进深 17.25 / 8.07 / 7.32 m
    内楼梯：28 级 × 0.12 m → 层高 3.36 m
-   平面：由建筑面积 29933 m² ÷ 6 标定，F2 轮廓面积 = 4989 m²                     */
+   平面：沿用早期面积估计比例，未实测；不得将总面积/6 视为准确的单层面积。       */
 var G = {
   S: 0.10339,
   floors: 6,
@@ -281,8 +286,11 @@ function shapeOf(o){
     var X = wx(p[0], p[1]), Z = wz(p[0], p[1]);
     k ? sh.lineTo(X, -Z) : sh.moveTo(X, -Z);
   });
-  // 挖洞（露台）：室外空间，楼板/墙都不该覆盖
-  (o.holes || []).forEach(function(hp){
+  // Slab openings: terraces, atria, and independent stair flight footprints.
+  // Stair cores remain attached to the floor; only the tread shaft is cut.
+  var openings=(o.holes || []).concat(o.atria||[]);
+  if(o.interior)openings=openings.concat(o.interior.stairs.map(function(s){return s.flight;}));
+  openings.forEach(function(hp){
     var ho = new THREE.Path();
     hp.forEach(function(p, k){
       var X = wx(p[0], p[1]), Z = wz(p[0], p[1]);
@@ -323,18 +331,9 @@ function buildFloor(i, o){
   plane.rotation.x = -Math.PI / 2; plane.position.y = y + 0.05;
   plane.renderOrder = 3;
 
-  var wallGeo = new THREE.ExtrudeGeometry(sh, { depth: G.floorH - 0.4, bevelEnabled: false });
-  var wall = new THREE.Mesh(wallGeo, new THREE.MeshStandardMaterial({
-    color: G.brick, roughness: .82, metalness: .04, transparent: true,
-    opacity: G.wallOp, side: THREE.DoubleSide, depthWrite: false }));
-  wall.rotation.x = -Math.PI / 2; wall.position.y = y + 0.35; wall.renderOrder = 1;
-
-  var edge = new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo, 30),
-    new THREE.LineBasicMaterial({ color: 0xffb08f, transparent: true, opacity: .5 }));
-  edge.rotation.copy(wall.rotation); edge.position.copy(wall.position); edge.renderOrder = 2;
-
-  grp.add(slab, plane, wall, edge);
-  grp.userData = { level: i, plane: mat };
+  var inner=LabInterior.build({outline:OUTLINE,wx:wx,wz:wz,floorY:floorY,height:G.floorH,scale:G.S},String(i));
+  grp.add(slab, plane, inner);
+  grp.userData = { level: i, plane: mat, interior:inner, slab:slab };
   return grp;
 }
 
@@ -426,18 +425,30 @@ function buildTerrain(east, zMin, zMax){
 }
 
 function buildRoof(o){
-  var sh = shapeOf(o);
+  // Solid roof uses only the exterior outline; atrium glass is drawn separately.
+  var sh = new THREE.Shape();
+  o.poly.forEach(function(p,k){k?sh.lineTo(wx(p[0],p[1]),-wz(p[0],p[1])):sh.moveTo(wx(p[0],p[1]),-wz(p[0],p[1]));});
+  (o.atria||[]).forEach(function(poly){var h=new THREE.Path();poly.forEach(function(p,k){k?h.lineTo(wx(p[0],p[1]),-wz(p[0],p[1])):h.moveTo(wx(p[0],p[1]),-wz(p[0],p[1]));});h.closePath();sh.holes.push(h);});
   var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.6, bevelEnabled: false });
   var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     color: 0x8b95a5, roughness: .95, transparent: true, opacity: .18,
     side: THREE.DoubleSide, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
-  m.position.y = floorY(G.floors) + 0.1;
+  m.position.y = floorY(G.floors) + G.floorH;
   m.renderOrder = 1;
   var e = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
     new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: .4 }));
   e.rotation.copy(m.rotation); e.position.copy(m.position);
-  var g = new THREE.Group(); g.add(m, e); g.visible = false; g.name = 'roof';
+  var g = new THREE.Group(); g.add(m, e);
+  // Height and pitch remain schematic; the glass top no longer seals 6F at its floor.
+  [OUTLINE['6'],OUTLINE['4']].forEach(function(level,idx){
+    (level.interior.atria||[]).filter(function(a){return idx===0?/[AB]/.test(a.id):/[CD]/.test(a.id);}).forEach(function(a){
+      var s=new THREE.Shape();a.poly.forEach(function(p,k){k?s.lineTo(wx(p[0],p[1]),-wz(p[0],p[1])):s.moveTo(wx(p[0],p[1]),-wz(p[0],p[1]));});
+      var glass=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshStandardMaterial({color:0x8bdcf4,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
+      glass.rotation.x=-Math.PI/2;glass.position.y=idx===0?G.floors*G.floorH:4*G.floorH;g.add(glass);
+    });
+  });
+  g.visible = false; g.name = 'roof';
   return g;
 }
 
@@ -470,8 +481,8 @@ function build(){
 function updateInfo(){
   var b = OUTLINE['2'].bbox;
   document.getElementById('info').innerHTML =
-    '层高 <b>' + G.floorH.toFixed(2) + '</b> m · 总高 <b>' + (G.floors * G.floorH + 4.29).toFixed(1) + '</b> m（自广场）· ' +
-    '平面 <b>' + (b[2] * G.S).toFixed(0) + ' × ' + (b[3] * G.S).toFixed(0) + '</b> m · ' +
+    '层高约 <b>' + G.floorH.toFixed(2) + '</b> m · 示意总高 <b>' + (G.floors * G.floorH + 4.29).toFixed(1) + '</b> m（自广场）· ' +
+    '估计平面 <b>' + (b[2] * G.S).toFixed(0) + ' × ' + (b[3] * G.S).toFixed(0) + '</b> m · ' +
     '东侧台地 <b>' + (ST.plazaX - ST.east).toFixed(0) + '</b> m 深';
 }
 
@@ -535,6 +546,22 @@ document.getElementById('bRoof').onclick = function(){
   ST.roof.visible = !ST.roof.visible;
   this.classList.toggle('on', ST.roof.visible);
   ST.needs = true;
+};
+var INTERIOR_VISIBLE={walls:true,stairs:true,labels:true};
+[['bInterior','walls','内墙'],['bStairs','stairs','楼梯'],['bStairLabels','labels','楼梯编号']].forEach(function(v){
+  document.getElementById(v[0]).onclick=function(){
+    var on=INTERIOR_VISIBLE[v[1]]=!INTERIOR_VISIBLE[v[1]];
+    ST.groups.forEach(function(g){g.userData.interior.userData[v[1]].visible=on;});
+    this.classList.toggle('on',on);this.textContent=v[2]+'：'+(on?'开':'关');ST.needs=true;
+  };
+});
+document.getElementById('bStructure').onclick=function(){
+  var m=sheet('<h3>内部结构 · 简化模型</h3><p>A/B 保留通高挑空，靠阅览区的一侧为玻璃幕墙，其余边为墙。C/D 开放边采用约 1.2 m 栏杆。楼梯、电梯和门前平台单独保留。</p>'+
+    '<p>楼梯编号 P- 表示外围，C- 表示中央。2–5F 外围各 8 处，6F 外围 4 处；各层中央 2 处，D 旋转楼梯另列。1F 外围 6 处，已确认西侧中部两处不通一层。</p>'+
+    '<p>设备室、厕所只保留外围墙和入口，不画内部隔间。灰色区、楼梯和挑空不作为普通直线采样区；入口不代表允许进入采样。</p>'+
+    '<p>层高约 3.36 m（28 × 0.12 m），阅览室墙约 28 cm。其他墙厚、门窗尺寸、楼梯水平尺寸、屋面高度和坡度均为示意。外立面保持简化围护，尚未逐窗复原；模型用于定位和解释空间关系，不用于精确电磁仿真。</p>'+
+    '<div class="btns"><button class="btn" id="closeStructure">关闭</button></div>');
+  document.getElementById('closeStructure').onclick=function(){m.remove();};
 };
 document.getElementById('bSave').onclick = function(){
   renderer.render(scene, camera);

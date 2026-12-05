@@ -380,6 +380,13 @@ function buildFloor(i, o){
 
   var inner=LabInterior.build({outline:OUTLINE,wx:wx,wz:wz,floorY:floorY,height:G.floorH,scale:G.S},String(i));
   grp.add(slab, plane, inner);
+  // 5F terraces are opaque, walkable 4F roof slabs, not glass atrium lids.
+  // Keep them with 5F even when the removable building roof is switched off.
+  if(i===5)(o.holes||[]).forEach(function(poly){
+    var terraceShape=new THREE.Shape();poly.forEach(function(p,k){var x=wx(p[0],p[1]),z=-wz(p[0],p[1]);k?terraceShape.lineTo(x,z):terraceShape.moveTo(x,z);});terraceShape.closePath();
+    var terrace=new THREE.Mesh(new THREE.ExtrudeGeometry(terraceShape,{depth:.28,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xd7d2c7,roughness:.95}));
+    terrace.rotation.x=-Math.PI/2;terrace.position.y=y-.28;terrace.name='五层露台不透明屋面';grp.add(terrace);
+  });
   grp.userData = { level: i, plane: mat, interior:inner, slab:slab };
   return grp;
 }
@@ -450,7 +457,8 @@ function buildStairs(){
 
 function buildTerrain(east, zMin, zMax){
   var grp = new THREE.Group();
-  var site=LabSite.build({THREE:THREE,base:G.plaza-1.2,plaza:G.plaza,footing:ST.plazaX});
+  var site=LabSite.build({THREE:THREE,base:G.plaza-1.2,plaza:G.plaza,footing:ST.plazaX,
+    footprint:OUTLINE['2'].poly.map(function(p){return [wx(p[0],p[1]),wz(p[0],p[1])];})});
   ST.siteLabels=site.userData.labels;grp.add(site);
   // Continuous lowest ground supports the stair footing and every terrain patch.
   var e = new THREE.Mesh(new THREE.BoxGeometry(480, 1.2, 420),new THREE.MeshStandardMaterial({color:0xd9dedb,roughness:1}));

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04.1",
+  "version": "2026-12-05.terrace",
   "basis": "official guide plans + user onsite confirmation; approximate geometry",
   "height": {
     "floor": 3.36,
@@ -16796,6 +16796,118 @@
           "name": "B中庭",
           "kind": "wall",
           "width": 0.28
+        },
+        {
+          "a": [
+            353,
+            306
+          ],
+          "b": [
+            401.6967308250314,
+            306
+          ],
+          "name": "五层北侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            413.3032691749686,
+            306
+          ],
+          "b": [
+            462,
+            306
+          ],
+          "name": "五层北侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            353,
+            337
+          ],
+          "b": [
+            401.6967308250314,
+            337
+          ],
+          "name": "五层北侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            413.3032691749686,
+            337
+          ],
+          "b": [
+            462,
+            337
+          ],
+          "name": "五层北侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1018,
+            306
+          ],
+          "b": [
+            1067.6967308250314,
+            306
+          ],
+          "name": "五层南侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1079.3032691749686,
+            306
+          ],
+          "b": [
+            1129,
+            306
+          ],
+          "name": "五层南侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1018,
+            337
+          ],
+          "b": [
+            1067.6967308250314,
+            337
+          ],
+          "name": "五层南侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1079.3032691749686,
+            337
+          ],
+          "b": [
+            1129,
+            337
+          ],
+          "name": "五层南侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "width": 0.065,
+          "terraceCorridor": true
         }
       ],
       "doors": [
@@ -17130,6 +17242,70 @@
           "name": "503入口",
           "height": 2.1,
           "estimate": true
+        },
+        {
+          "a": [
+            401.6967308250314,
+            306
+          ],
+          "b": [
+            413.3032691749686,
+            306
+          ],
+          "name": "五层北侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "height": 2.1,
+          "width": 1.2,
+          "estimate": true,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            401.6967308250314,
+            337
+          ],
+          "b": [
+            413.3032691749686,
+            337
+          ],
+          "name": "五层北侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "height": 2.1,
+          "width": 1.2,
+          "estimate": true,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1067.6967308250314,
+            306
+          ],
+          "b": [
+            1079.3032691749686,
+            306
+          ],
+          "name": "五层南侧连廊东侧露台玻璃门",
+          "kind": "glass",
+          "height": 2.1,
+          "width": 1.2,
+          "estimate": true,
+          "terraceCorridor": true
+        },
+        {
+          "a": [
+            1067.6967308250314,
+            337
+          ],
+          "b": [
+            1079.3032691749686,
+            337
+          ],
+          "name": "五层南侧连廊西侧露台玻璃门",
+          "kind": "glass",
+          "height": 2.1,
+          "width": 1.2,
+          "estimate": true,
+          "terraceCorridor": true
         }
       ],
       "stairs": [
@@ -20904,6 +21080,7 @@
     "1F western inner stairwells terminate above 1F; onsite confirmed 6 peripheral stairs",
     "plane scale approximate; non-reading-room wall thickness 0.2 m schematic",
     "door heights/widths and stair treads schematic; 28x0.12 m vertical relation confirmed",
-    "glass roof height and pitch not surveyed"
+    "glass roof height and pitch not surveyed",
+    "5F terrace corridor east/west glazing and terrace doors confirmed onsite; door positions centered schematically, widths 1.2m estimated"
   ]
 }
